@@ -8,12 +8,12 @@ from app.websockets.worker_socket import (
     tracking_connections
 )
 
-pubsub.psubscribe(
-    "worker_channel:*",
-    "tracking:*"
-)
-
 async def listen_for_jobs():
+
+    pubsub.psubscribe(
+        "worker_channel:*",
+        "tracking:*"
+    )
 
     while True:
 

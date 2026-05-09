@@ -1,8 +1,8 @@
 from fastapi import FastAPI
 import asyncio
-
+from app.routers import media
 from app.database import engine, Base
-
+from app.routers import chat
 from app.routers import (
     worker,
     jobs,
@@ -39,7 +39,8 @@ app.include_router(jobs.router)
 app.include_router(applications.router)
 app.include_router(recruiter.router)
 app.include_router(ws_router)
-
+app.include_router(media.router)
+app.include_router(chat.router)
 # Home Route
 @app.get("/")
 def home():

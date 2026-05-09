@@ -1,7 +1,10 @@
 from app.celery_worker import celery
 from app.database import SessionLocal
 from app.models import Job, Worker
+from datetime import datetime
 
+from app.models import Message
+from app.supabase_client import supabase
 from app.services.matching_service import (
     find_nearby_workers
 )
@@ -62,3 +65,39 @@ def send_notification_task(
     )
 
     print("Notification sent")
+@celery.task
+def cleanup_expired_media():
+
+    db = SessionLocal()
+
+    expired_messages = db.query(Message).filter(
+        Message.expires_at < datetime.utcnow()
+    ).all()
+
+    for message in expired_messages:
+
+        if message.media_url:
+
+            try:
+
+                path = (
+                    message.media_url
+                    .split("chat-media/")[1]
+                    .split("?")[0]
+                )
+
+                supabase.storage.from_(
+                    "quickhire-media"
+                ).remove(
+                    [f"chat-media/{path}"]
+                )
+
+            except Exception as e:
+
+                print(e)
+
+        db.delete(message)
+
+    db.commit()
+
+    print("Expired media cleaned")

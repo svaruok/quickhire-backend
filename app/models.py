@@ -1,3 +1,9 @@
+import datetime
+from datetime import datetime
+
+from sqlalchemy import (
+    DateTime
+)
 from sqlalchemy import Column, Integer, String, Float
 from app.database import Base
 from sqlalchemy import ForeignKey
@@ -124,3 +130,31 @@ class Recruiter(Base):
     password = Column(String, nullable=False)
 
     fcm_token = Column(String, nullable=True)
+class Message(Base):
+
+    __tablename__ = "messages"
+
+    id = Column(
+        Integer,
+        primary_key=True,
+        index=True
+    )
+
+    job_id = Column(
+        Integer,
+        ForeignKey("jobs.id")
+    )
+
+    sender_id = Column(Integer)
+
+    receiver_id = Column(Integer)
+
+    message = Column(String)
+
+    media_url = Column(String)
+
+    created_at = Column(
+        DateTime,
+        default=datetime.utcnow
+    )
+    expires_at = Column(DateTime)
